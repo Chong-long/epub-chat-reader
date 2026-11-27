@@ -1,0 +1,61 @@
+name: 'Build Windows'
+
+# Gatilho: roda o workflow quando você fizer push na branch "main"
+# ou quando criar uma tag começando com "v" (ex: v1.0.0)
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch: # Permite rodar manualmente pela aba "Actions" do GitHub
+
+jobs:
+  build-windows:
+    # O runner 'windows-latest' já vem com Rust, Node.js, e as ferramentas
+    # de compilação C++ necessárias para o Tauri.
+    runs-on: windows-latest
+
+    # Permissão necessária para o tauri-action criar uma Release
+    # (só é usada se você configurar o parâmetro 'tagName' abaixo)
+    permissions:
+      contents: write
+
+    steps:
+      # 1. Baixa o código do seu repositório para o runner
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Configura o Node.js (versão LTS mais recente)
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
+
+      # 3. Instala o Rust (toolchain estável)
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      # 4. Instala as dependências do frontend (npm, yarn, pnpm, etc.)
+      #    Ajuste o comando conforme o seu gerenciador de pacotes.
+      - name: Install frontend dependencies
+        run: npm install
+
+      # 5. A mágica acontece aqui: o tauri-action compila o app e
+      #    (opcionalmente) cria uma Release no GitHub.
+      - name: Build Tauri app
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          # Se você quiser que o action crie uma Release automaticamente,
+          # descomente e ajuste as linhas abaixo.
+          # tagName: 'app-v__VERSION__'
+          # releaseName: 'App v__VERSION__'
+          # releaseBody: 'See the assets to download and install.'
+          # releaseDraft: true
+          # prerelease: false
+
+          # 'args' permite passar flags adicionais para o comando `tauri build`.
+          # Para Windows, o valor vazio já compila os padrões (.msi e .exe).
+          args: ''
