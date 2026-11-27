@@ -1,0 +1,195 @@
+/* ================================================================
+ *  Tema (variáveis CSS)
+ *  ----------------------------------------------------------------
+ *  Tudo que muda entre dark/light mode está aqui. O body.light-mode
+ *  sobrescreve apenas as variáveis — nenhum seletor de componente
+ *  precisa saber qual tema está ativo.
+ *  ================================================================ */
+:root {
+  --bg-color: #18181b;
+  --panel-bg: #26262c;
+  --text-color: #efeff1;
+  --input-bg: #0e0e10;
+  --border-color: #3a3a3d;
+  --btn-bg: #9147ff;
+  --btn-hover: #772ce8;
+  --highlight-bg: #9147ff;
+}
+
+body.light-mode {
+  --bg-color: #f7f7f8;
+  --panel-bg: #ffffff;
+  --text-color: #0e0e10;
+  --input-bg: #efeff1;
+  --border-color: #d3d3d5;
+}
+
+/* ================================================================
+ *  Layout geral
+ *  ================================================================ */
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  margin: 0;
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+.app-container {
+  display: flex;
+  gap: 20px;
+  height: 90vh;
+}
+
+/* ================================================================
+ *  Painel de controles
+ *  ================================================================ */
+.controls-panel {
+  width: 320px;
+  background-color: var(--panel-bg);
+  padding: 20px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid var(--border-color);
+  overflow-y: auto;
+}
+
+.controls-panel h2 { margin-top: 0; font-size: 1.2rem; }
+
+.control-group { display: flex; flex-direction: column; gap: 5px; }
+
+input[type="text"], input[type="number"], input[type="file"] {
+  background-color: var(--input-bg);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
+  padding: 8px;
+  border-radius: 4px;
+  outline: none;
+}
+
+button {
+  background-color: var(--btn-bg);
+  color: white;
+  border: none;
+  padding: 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.2s;
+}
+
+button:hover { background-color: var(--btn-hover); }
+
+button.theme-toggle {
+  background-color: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-color);
+  margin-top: auto;
+}
+button.theme-toggle:hover { background-color: var(--input-bg); }
+
+/* ================================================================
+ *  Resultados de busca
+ *  ================================================================ */
+#searchResults {
+max-height: 220px;
+overflow-y: auto;
+background-color: var(--input-bg);
+border-radius: 4px;
+margin-top: 5px;
+border: 1px solid var(--border-color);
+display: none;
+}
+
+#searchResults.has-results { display: block; }
+
+.search-result {
+  padding: 6px 8px;
+  cursor: pointer;
+  font-size: 12px;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-color);
+  line-height: 1.3;
+  transition: background-color 0.15s;
+}
+
+.search-result:last-child { border-bottom: none; }
+.search-result:hover { background-color: var(--border-color); }
+
+.search-line-num {
+  color: var(--btn-bg);
+  font-weight: bold;
+  margin-right: 5px;
+  font-size: 11px;
+}
+
+.search-result mark {
+  background-color: var(--highlight-bg);
+  color: white;
+  padding: 0 2px;
+  border-radius: 2px;
+  font-weight: bold;
+}
+
+.search-hint {
+  padding: 8px;
+  font-size: 12px;
+  color: gray;
+  font-style: italic;
+  text-align: center;
+}
+
+/* ================================================================
+ *  Área do chat
+ *  ================================================================ */
+.chat-area {
+  width: 420px;
+  min-width: 300px;
+  max-width: 800px;
+  background-color: var(--bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 10px;
+  overflow-y: auto;
+  resize: horizontal;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  scroll-behavior: smooth;
+}
+
+.chat-message {
+  font-size: 15px;
+  line-height: 1.4;
+  word-wrap: break-word;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.first-word {
+  font-weight: bold;
+  margin-right: 4px;
+}
+
+.jump-notice {
+  color: gray;
+  font-size: 12px;
+  margin: 10px 0;
+  text-align: center;
+  padding: 8px;
+  border: 1px dashed var(--border-color);
+  border-radius: 4px;
+  line-height: 1.4;
+}
+
+.jump-notice em {
+  font-size: 11px;
+  display: block;
+  margin-top: 4px;
+  color: var(--btn-bg);
+}

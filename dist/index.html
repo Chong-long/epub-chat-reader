@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EPUB Twitch Chat Reader</title>
+
+    <!-- Bibliotecas externas (CDN) — não são módulos ES; ficam como globals -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/epubjs/dist/epub.min.js"></script>
+
+    <!-- Estilos -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- ============ Painel de controles ============ -->
+        <div class="controls-panel">
+            <h2>EPUB Chat Settings</h2>
+
+            <div class="control-group">
+                <label>Select EPUB File:</label>
+                <input type="file" id="epubFileInput" accept=".epub">
+            </div>
+
+            <div class="control-group">
+                <label>Search to start at:</label>
+                <input type="text" id="searchBar" placeholder="Type a keyword...">
+                <div id="searchResults"></div>
+            </div>
+
+            <div class="control-group">
+                <label>Max chars per line:</label>
+                <input type="number" id="maxCharsPerLine" value="150" min="1">
+            </div>
+
+            <div class="control-group">
+                <label>Min chars per line:</label>
+                <input type="number" id="minCharsPerLine" value="40" min="0">
+            </div>
+
+            <div class="control-group">
+                <label>Interval for a full line (seconds):</label>
+                <input type="number" id="intervalSeconds" value="8" min="0.1" step="0.1">
+            </div>
+
+            <div class="control-group" style="flex-direction: row; align-items: center; margin-top: 10px;">
+                <input type="checkbox" id="colorFirstWordCheckbox" checked>
+                <label for="colorFirstWordCheckbox" style="margin-left: 8px;">Color first word(s)</label>
+            </div>
+
+            <button id="playPauseButton" disabled>Play</button>
+            <button class="theme-toggle" id="themeToggle">Toggle Light/Dark Mode</button>
+        </div>
+
+        <!-- ============ Área do chat ============ -->
+        <div class="chat-area" id="chatArea"></div>
+    </div>
+
+    <!-- Entry point — carrega por último, depois das dependências -->
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# ===== Node =====
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# ===== Rust / Tauri build output =====
+# Pastas enormes de compilação — nunca comitar
+src-tauri/target/
+
+# Projetos Android/iOS gerados por `tauri android init` / `tauri ios init`
+src-tauri/gen/
+
+# ===== Logs =====
+*.log
+
+# ===== Sistema operacional =====
+.DS_Store
+Thumbs.db
+
+# ===== Editores =====
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*~
