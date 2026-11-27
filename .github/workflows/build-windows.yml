@@ -48,14 +48,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          # Se você quiser que o action crie uma Release automaticamente,
-          # descomente e ajuste as linhas abaixo.
-          # tagName: 'app-v__VERSION__'
-          # releaseName: 'App v__VERSION__'
-          # releaseBody: 'See the assets to download and install.'
-          # releaseDraft: true
-          # prerelease: false
-
+          tagName: 'app-v0.1.1'   # Ex: 'app-v0.1.0'
+          releaseName: 'EPUB Chat Reader app-v0.1.0'
+          releaseBody: 'See the assets below to download and install.'
+          releaseDraft: true            # Cria como rascunho para você revisar antes de publicar
+          prerelease: falseF
           # 'args' permite passar flags adicionais para o comando `tauri build`.
           # Para Windows, o valor vazio já compila os padrões (.msi e .exe).
           args: ''
