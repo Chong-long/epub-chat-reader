@@ -1,10 +1,12 @@
+
+
+
+
 # 📖 EPUB Twitch Chat Reader
 
 An EPUB reader that displays the book text **line by line**, simulating the experience of a Twitch chat.
 
-![demo.mp4](prints/demo.mp4)
-
-
+https://github.com/user-attachments/assets/1a14724e-bc6b-4f74-87c0-462c75b466aa
 
 ## ✨ Features
 
