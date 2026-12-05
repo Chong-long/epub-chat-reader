@@ -2,7 +2,10 @@
 
 An EPUB reader that displays the book text **line by line**, simulating the experience of a Twitch chat.
 
-![[demo.mp4]]
+![demo.mp4](prints/demo.mp4)
+
+
+
 ## ✨ Features
 
 - 📚 **EPUB loading**: extracts the text from all chapters in reading order.
@@ -14,12 +17,12 @@ An EPUB reader that displays the book text **line by line**, simulating the expe
 - 👁️‍🗨️ **Theme customization**: Choose from preset themes, or customize a theme according to your preferences.
 
 some prints:
-![[theme muted.png]]
 
+![theme muted](prints/theme.png)
 
-![[customize theme.png]]
+![customize theme](prints/customize.png)
 
-![[color pallet.png]]
+![color pallet](prints/color.png)
 
 ## 🛠️ Technologies
 
