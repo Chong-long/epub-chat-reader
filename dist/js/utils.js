@@ -24,15 +24,6 @@ export function escapeRegex(str) {
     return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/**
- * Retorna uma cor aleatória da paleta Twitch.
- * Chamada uma vez por linha renderizada, então cada mensagem do chat
- * ganha uma "personalidade" visual própria.
- */
-export function getRandomTwitchColor() {
-    const colors = config.TWITCH_COLORS;
-    return colors[Math.floor(Math.random() * colors.length)];
-}
 
 /**
  * Extrai um trecho de contexto ao redor da primeira ocorrência de

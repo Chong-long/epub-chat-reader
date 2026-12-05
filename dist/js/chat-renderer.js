@@ -1,25 +1,21 @@
 import { config } from './config.js';
 import { dom } from './dom.js';
-import { escapeHtml, getRandomTwitchColor } from './utils.js';
+import { escapeHtml } from './utils.js';
+import { getTwitchColors } from './themes.js';
 
 /**
- * Decide QUANTAS palavras iniciais devem receber a cor da "primeira
- * palavra". Regras pensadas para não deixar palavras curtinhas tipo
- * "I" ou "A" sozinhas com uma cor berrante.
+ * Sorteia uma cor da paleta do tema ATIVO.
  *
- * Árvore de decisão:
- *
- *   só 1 palavra?  ──────────────────────► colore 1
- *   |
- *   1ª palavra longa (> COLOR_FIRST_WORD_MAX_LEN)? ─► colore 1
- *   |
- *   2ª palavra curta (<= COLOR_SECOND_WORD_MAX_LEN)? ─► colore 3
- *   |
- *   senão ───────────────────────────────► colore 2
- *
- * @param {string[]} words
- * @returns {number} 1, 2 ou 3
+ * Precisa ser chamada dentro do render (não cacheada no topo), porque
+ * o usuário pode trocar de tema ou editar a paleta pelo modal de
+ * customização enquanto o chat está rodando — e cada nova linha deve
+ * sair já com as cores novas.
  */
+function getRandomTwitchColor() {
+    const palette = getTwitchColors();
+    return palette[Math.floor(Math.random() * palette.length)];
+}
+
 function getColoredWordCount(words) {
     if (words.length <= 1) return words.length;
 

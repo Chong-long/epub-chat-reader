@@ -26,7 +26,13 @@ export const state = {
     book: null,
 
     /** Timer do debounce da busca */
-    searchDebounceTimer: null
+    searchDebounceTimer: null,
+
+    /** @type {string} Texto bruto extraído do EPUB antes da segmentação */
+    rawText: '',
+
+    /** Timer do debounce dos inputs de tamanho de linha */
+    settingsDebounceTimer: null
 };
 
 /**
@@ -43,6 +49,7 @@ export function resetState() {
     state.timeoutId = null;
     state.isPlaying = false;
     state.book = null;
+    state.rawText = '';
     // searchDebounceTimer é intencionalmente preservado — o debounce
     // pertence ao campo de busca, não ao livro.
 }

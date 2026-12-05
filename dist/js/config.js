@@ -21,6 +21,7 @@ export const config = {
     SEARCH_MAX_RESULTS: 50,
     SEARCH_MIN_KEYWORD_LEN: 2,
     SEARCH_DEBOUNCE_MS: 300,
+    SETTINGS_DEBOUNCE_MS: 1000,
 
     // ===== Defaults dos inputs (usados como fallback se o input
     // estiver vazio ou inválido) =====
@@ -28,10 +29,4 @@ export const config = {
     DEFAULT_MIN_CHARS: 40,
     DEFAULT_INTERVAL_SEC: 8,
 
-    // ===== Paleta Twitch para colorir a "primeira palavra" =====
-    TWITCH_COLORS: [
-        '#FF0000', '#0000FF', '#00FF00', '#B22222', '#FF7F50',
-        '#9ACD32', '#FF4500', '#2E8B57', '#DAA520', '#D2691E',
-        '#5F9EA0', '#1E90FF', '#FF69B4', '#8A2BE2', '#00FF7F'
-    ]
 };

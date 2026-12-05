@@ -1,24 +1,30 @@
 # 📖 EPUB Twitch Chat Reader
 
-Leitor de EPUB que exibe o texto do livro **linha a linha**, simulando a experiência de um chat da Twitch. Ideal para leitura em stream, acompanhamento passivo ou para dar vida a um livro em uma live.
+An EPUB reader that displays the book text **line by line**, simulating the experience of a Twitch chat.
 
-![Screenshot do aplicativo](example.png)
-<!-- Substitua pelo caminho de uma captura de tela real -->
+![[demo.mp4]]
+## ✨ Features
 
-## ✨ Funcionalidades
+- 📚 **EPUB loading**: extracts the text from all chapters in reading order.
+- 💬 **Chat-style display**: each line appears as a message, with the "first word" randomly colored (Twitch chat style).
+- 🎨 **Smart coloring**: if the first word is short (≤ 5 characters), the second is also colored; if the second is very short (≤ 2 characters), the third joins in. You can also disable word coloring.
+- ✂️ **Configurable segmentation**: you set the **maximum** and **minimum** characters per line, and the algorithm preferably breaks at punctuation — avoiding orphan lines like "1." or "Yes.".
+- ⏱️ **Adaptive timing**: the time each line stays on screen is proportional to its length. Full lines wait for the configured interval; short lines pass faster.
+- 🔍 **Search with jump**: search for a word and jump straight to the corresponding line.
+- 👁️‍🗨️ **Theme customization**: Choose from preset themes, or customize a theme according to your preferences.
 
-- 📚 **Carregamento de EPUB**: extrai o texto de todos os capítulos na ordem de leitura.
-- 💬 **Exibição em formato de chat**: cada linha aparece como uma mensagem, com a "primeira palavra" colorida aleatoriamente (estilo chat da Twitch).
-- 🎨 **Coloração inteligente**: se a primeira palavra for curta (≤ 5 caracteres), a segunda também é colorida; se a segunda for muito curta (≤ 2 caracteres), a terceira entra junto.
-- ✂️ **Segmentação configurável**: você define o **máximo** e o **mínimo** de caracteres por linha, e o algoritmo quebra preferencialmente em pontuação — evitando linhas soltas como "1." ou "Yes.".
-- ⏱️ **Timing adaptativo**: o tempo que cada linha fica na tela é proporcional ao seu tamanho. Linhas cheias esperam o intervalo configurado; linhas curtas passam mais rápido.
-- 🔍 **Busca com salto**: pesquise uma palavra e pule direto para a linha correspondente.
-- 🌗 **Tema claro/escuro**: alternância com um clique.
+some prints:
+![[theme muted.png]]
 
-## 🛠️ Tecnologias
 
-- **Frontend**: HTML, CSS e JavaScript puro (ES Modules, sem bundler)
-- **Empacotamento**: [Tauri v2](https://v2.tauri.app/) (Rust + WebView nativa)
-- **Bibliotecas**:
-  - [`epub.js`](https://github.com/futurepress/epub.js) — parsing do EPUB
-  - [`JSZip`](https://stuk.github.io/jszip/) — leitura do arquivo `.epub` (que é um ZIP)
+![[customize theme.png]]
+
+![[color pallet.png]]
+
+## 🛠️ Technologies
+
+- **Frontend**: HTML, CSS, and JavaScript
+- **Packaging**: [Tauri v2](https://v2.tauri.app/) (Rust + native WebView)
+- **Libraries**:
+  - [`epub.js`](https://github.com/futurepress/epub.js) — EPUB parsing
+  - [`JSZip`](https://stuk.github.io/jszip/) — reading the `.epub` file (which is a ZIP)

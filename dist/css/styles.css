@@ -1,34 +1,42 @@
 /* ================================================================
- *  Tema (variáveis CSS)
+ *  Tema — valores padrão (fallback)
  *  ----------------------------------------------------------------
- *  Tudo que muda entre dark/light mode está aqui. O body.light-mode
- *  sobrescreve apenas as variáveis — nenhum seletor de componente
- *  precisa saber qual tema está ativo.
+ *  O JS sobrescreve essas variáveis em <html> via style.setProperty().
+ *  Manter aqui evita "flash" sem tema e serve de documentação.
+ *  Nenhum seletor de componente precisa saber qual tema está ativo.
  *  ================================================================ */
 :root {
   --bg-color: #18181b;
   --panel-bg: #26262c;
   --text-color: #efeff1;
+  --muted-color: #9a9aa3;
   --input-bg: #0e0e10;
   --border-color: #3a3a3d;
   --btn-bg: #9147ff;
   --btn-hover: #772ce8;
+  --btn-text: #ffffff;
   --highlight-bg: #9147ff;
-}
+  --highlight-text: #ffffff;
+  --msg-border: #2a2a30;
 
-body.light-mode {
-  --bg-color: #f7f7f8;
-  --panel-bg: #ffffff;
-  --text-color: #0e0e10;
-  --input-bg: #efeff1;
-  --border-color: #d3d3d5;
+  --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  --font-size: 14px;
+  --chat-font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  --chat-font-size: 15px;
+  --chat-line-height: 1.4;
+
+  --panel-width: 320px;
+  --chat-area-width: 420px;
+  --radius: 8px;
 }
 
 /* ================================================================
  *  Layout geral
- *  ================================================================ */
+ * ================================================================ */
+html { font-size: var(--font-size); }
+
 body {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-family: var(--font-family);
   background-color: var(--bg-color);
   color: var(--text-color);
   margin: 0;
@@ -46,12 +54,13 @@ body {
 
 /* ================================================================
  *  Painel de controles
- *  ================================================================ */
+ * ================================================================ */
 .controls-panel {
-  width: 320px;
+  width: var(--panel-width);
+  min-width: 260px;
   background-color: var(--panel-bg);
   padding: 20px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -63,47 +72,113 @@ body {
 
 .control-group { display: flex; flex-direction: column; gap: 5px; }
 
-input[type="text"], input[type="number"], input[type="file"] {
+/* ================================================================
+ *  Inputs e botões
+ * ================================================================ */
+iinput[type="text"],
+input[type="number"],
+input[type="file"],
+select {
   background-color: var(--input-bg);
   color: var(--text-color);
   border: 1px solid var(--border-color);
   padding: 8px;
   border-radius: 4px;
   outline: none;
+  font-family: inherit;
+  font-size: inherit;
 }
+
+/* ===== NOVAS REGRAS PARA O SELECT ===== */
+.select-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.select-wrapper select {
+  width: 100%;
+  /* Força o WebKitGTK a ignorar o tema do sistema */
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-color: var(--select-bg, var(--input-bg));
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
+  padding: 8px;
+  padding-right: 30px; /* Espaço para a setinha */
+  border-radius: 4px;
+  outline: none;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+
+/* Desenha a setinha do dropdown usando CSS puro (herda a cor do texto) */
+.select-wrapper::after {
+  content: '';
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 5px solid var(--text-color);
+  pointer-events: none;
+}
+
+/* Estiliza a lista de opções que abre ao clicar */
+select option {
+  background-color: var(--select-bg, var(--input-bg));
+  color: var(--text-color);
+}
+
+/* Ajuste específico para o select dentro do modal */
+.editor-toolbar .select-wrapper {
+  flex: 1;
+  min-width: 140px;
+}
+
+select { cursor: pointer; }
 
 button {
   background-color: var(--btn-bg);
-  color: white;
+  color: var(--btn-text);
   border: none;
   padding: 10px;
   border-radius: 4px;
   cursor: pointer;
   font-weight: bold;
+  font-family: inherit;
+  font-size: 1em;
   transition: background-color 0.2s;
 }
 
 button:hover { background-color: var(--btn-hover); }
 
-button.theme-toggle {
+button.btn-secondary {
   background-color: transparent;
   border: 1px solid var(--border-color);
   color: var(--text-color);
-  margin-top: auto;
 }
-button.theme-toggle:hover { background-color: var(--input-bg); }
+button.btn-secondary:hover { background-color: var(--input-bg); }
+
+.theme-controls { margin-top: 4px; }
 
 /* ================================================================
  *  Resultados de busca
- *  ================================================================ */
+ * ================================================================ */
 #searchResults {
-max-height: 220px;
-overflow-y: auto;
-background-color: var(--input-bg);
-border-radius: 4px;
-margin-top: 5px;
-border: 1px solid var(--border-color);
-display: none;
+  max-height: 220px;
+  overflow-y: auto;
+  background-color: var(--input-bg);
+  border-radius: 4px;
+  margin-top: 5px;
+  border: 1px solid var(--border-color);
+  display: none;
 }
 
 #searchResults.has-results { display: block; }
@@ -130,7 +205,7 @@ display: none;
 
 .search-result mark {
   background-color: var(--highlight-bg);
-  color: white;
+  color: var(--highlight-text);
   padding: 0 2px;
   border-radius: 2px;
   font-weight: bold;
@@ -139,21 +214,21 @@ display: none;
 .search-hint {
   padding: 8px;
   font-size: 12px;
-  color: gray;
+  color: var(--muted-color);
   font-style: italic;
   text-align: center;
 }
 
 /* ================================================================
  *  Área do chat
- *  ================================================================ */
+ * ================================================================ */
 .chat-area {
-  width: 420px;
+  width: var(--chat-area-width);
   min-width: 300px;
   max-width: 800px;
   background-color: var(--bg-color);
   border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border-radius: var(--radius);
   padding: 10px;
   overflow-y: auto;
   resize: horizontal;
@@ -164,11 +239,12 @@ display: none;
 }
 
 .chat-message {
-  font-size: 15px;
-  line-height: 1.4;
+  font-family: var(--chat-font-family);
+  font-size: var(--chat-font-size);
+  line-height: var(--chat-line-height);
   word-wrap: break-word;
   padding: 4px 0;
-  border-bottom: 1px solid rgba(255,255,255,0.05);
+  border-bottom: 1px solid var(--msg-border);
 }
 
 .first-word {
@@ -177,7 +253,7 @@ display: none;
 }
 
 .jump-notice {
-  color: gray;
+  color: var(--muted-color);
   font-size: 12px;
   margin: 10px 0;
   text-align: center;
@@ -192,4 +268,178 @@ display: none;
   display: block;
   margin-top: 4px;
   color: var(--btn-bg);
+}
+
+/* ================================================================
+ *  Modal de customização de tema
+ * ================================================================ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(2px);
+  z-index: 1000;
+}
+
+.modal-overlay.is-open { display: flex; }
+body.modal-open { overflow: hidden; }
+
+.modal {
+  display: flex;
+  flex-direction: column;
+  width: min(680px, 100%);
+  max-height: 85vh;
+  background-color: var(--panel-bg);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+  font-family: var(--font-family);
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.modal-header h2 { margin: 0; font-size: 1.1rem; }
+
+.modal-close {
+  background: transparent;
+  border: none;
+  color: var(--text-color);
+  font-size: 22px;
+  line-height: 1;
+  padding: 2px 10px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.modal-close:hover { background-color: var(--input-bg); }
+
+.modal-body {
+  padding: 16px 20px;
+  overflow-y: auto;
+}
+
+.modal-footer {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border-color);
+}
+.modal-footer button { padding: 10px 16px; }
+
+.editor-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.editor-toolbar label {
+  font-size: 0.85em;
+  color: var(--muted-color);
+}
+.editor-toolbar select { flex: 1; min-width: 140px; }
+.editor-toolbar button { padding: 8px 12px; }
+
+.editor-section { margin-bottom: 20px; }
+
+.editor-section h3 {
+  margin: 0 0 8px;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted-color);
+}
+
+.editor-section-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.editor-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.editor-row > label { font-size: 0.9em; flex: 1; }
+
+.editor-row-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  width: 220px;
+}
+.editor-row-controls input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+input[type="color"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 42px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background-color: var(--input-bg);
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
+input[type="color"]::-webkit-color-swatch { border: none; border-radius: 2px; }
+input[type="color"]::-moz-color-swatch { border: none; border-radius: 2px; }
+
+.palette-editor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.palette-item { position: relative; display: flex; }
+.palette-item input[type="color"] { width: 38px; height: 38px; }
+
+.palette-remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 50%;
+  background-color: var(--border-color);
+  color: var(--text-color);
+  font-size: 12px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.palette-item:hover .palette-remove { opacity: 1; }
+
+.palette-add {
+  height: 38px;
+  padding: 0 12px;
+  font-size: 0.85em;
+  font-weight: normal;
 }

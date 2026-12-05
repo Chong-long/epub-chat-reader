@@ -19,5 +19,8 @@ export const dom = {
     intervalSecondsInput: document.getElementById('intervalSeconds'),
     colorFirstWordCheckbox: document.getElementById('colorFirstWordCheckbox'),
     chatArea: document.getElementById('chatArea'),
-    themeToggle: document.getElementById('themeToggle')
+
+    // Tema
+    themeSelect: document.getElementById('themeSelect'),
+    customizeThemeButton: document.getElementById('customizeThemeButton'),
 };

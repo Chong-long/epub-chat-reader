@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,6 +13,7 @@
     <!-- Estilos -->
     <link rel="stylesheet" href="css/styles.css">
 </head>
+
 <body>
 
     <div class="app-container">
@@ -50,8 +52,18 @@
                 <label for="colorFirstWordCheckbox" style="margin-left: 8px;">Color first word(s)</label>
             </div>
 
+            <!-- ===== Tema ===== -->
+            <div class="control-group theme-controls">
+                <label for="themeSelect">Theme:</label>
+                <div class="select-wrapper">
+                    <select id="themeSelect"></select>
+                </div>
+                <button type="button" id="customizeThemeButton" class="btn-secondary">
+                    Customize Theme…
+                </button>
+            </div>
+
             <button id="playPauseButton" disabled>Play</button>
-            <button class="theme-toggle" id="themeToggle">Toggle Light/Dark Mode</button>
         </div>
 
         <!-- ============ Área do chat ============ -->
@@ -61,4 +73,5 @@
     <!-- Entry point — carrega por último, depois das dependências -->
     <script type="module" src="js/main.js"></script>
 </body>
+
 </html>
