@@ -4,6 +4,9 @@ import { state } from './state.js';
 import { escapeHtml, getSnippet } from './utils.js';
 import { togglePlayPause } from './playback.js';
 import { resetRenderState } from './chat-renderer.js';
+import { resetRenderState } from './chat-renderer.js';
+import { updateProgressUI } from './progress-ui.js';
+import { saveCurrentProgress } from './progress.js';
 
 /**
  * Limpa visualmente a lista de resultados e a esconde.
@@ -47,7 +50,7 @@ export function performSearch() {
 
     if (matches.length === 0) {
         dom.searchResultsDiv.innerHTML =
-        `<div class="search-hint">No matches for "${escapeHtml(keyword)}".</div>`;
+            `<div class="search-hint">No matches for "${escapeHtml(keyword)}".</div>`;
         dom.searchResultsDiv.classList.add('has-results');
         return;
     }
@@ -56,7 +59,7 @@ export function performSearch() {
         const resultDiv = document.createElement('div');
         resultDiv.className = 'search-result';
         resultDiv.innerHTML =
-        `<span class="search-line-num">L${index}</span> ${getSnippet(state.textLines[index].text, keyword)}`;
+            `<span class="search-line-num">L${index}</span> ${getSnippet(state.textLines[index].text, keyword)}`;
         resultDiv.addEventListener('click', () => jumpToLine(index));
         dom.searchResultsDiv.appendChild(resultDiv);
     });
@@ -65,7 +68,7 @@ export function performSearch() {
         const moreHint = document.createElement('div');
         moreHint.className = 'search-hint';
         moreHint.textContent =
-        `Showing first ${config.SEARCH_MAX_RESULTS} results. Refine your search for fewer matches.`;
+            `Showing first ${config.SEARCH_MAX_RESULTS} results. Refine your search for fewer matches.`;
         dom.searchResultsDiv.appendChild(moreHint);
     }
 
@@ -97,17 +100,19 @@ export function jumpToLine(index) {
     resetRenderState();
 
     const preview = state.textLines[index].text.length > 100
-    ? state.textLines[index].text.substring(0, 100) + '...'
-    : state.textLines[index].text;
+        ? state.textLines[index].text.substring(0, 100) + '...'
+        : state.textLines[index].text;
 
     const notice = document.createElement('div');
     notice.className = 'jump-notice';
     notice.innerHTML =
-    `Jumped to line <strong>${index}</strong>. ` +
-    `Press <strong>Play</strong> to read from here.` +
-    `<em>Preview: ${escapeHtml(preview)}</em>`;
+        `Jumped to line <strong>${index}</strong>. ` +
+        `Press <strong>Play</strong> to read from here.` +
+        `<em>Preview: ${escapeHtml(preview)}</em>`;
     dom.chatArea.appendChild(notice);
 
     clearSearchResults();
     dom.searchBar.value = '';
+    updateProgressUI();
+    saveCurrentProgress();
 }

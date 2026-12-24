@@ -29,4 +29,9 @@ export const config = {
     DEFAULT_MIN_CHARS: 40,
     DEFAULT_INTERVAL_SEC: 8,
 
+    // ===== Paginação virtual =====
+    // Quantas linhas de chat formam uma "página". Não tem relação com a
+    // paginação original do EPUB é só uma unidade de progresso/UI.
+    LINES_PER_PAGE: 20,
+
 };

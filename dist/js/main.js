@@ -6,10 +6,17 @@ import { dom } from './dom.js';
 import { state, resetState } from './state.js';
 import { loadEpubText } from './epub-loader.js';
 import { processTextIntoLines } from './text-processor.js';
-import { performSearch, clearSearchResults } from './search.js';
+import { performSearch, clearSearchResults, jumpToLine } from './search.js';
 import { togglePlayPause } from './playback.js';
 import { initThemeControls } from './theme-editor.js';
 import { escapeHtml } from './utils.js';
+import { resetRenderState } from './chat-renderer.js';
+import { getBookId } from './epub-loader.js';
+import { getBookProgress } from './progress-store.js';
+import { findLineIndexByOffset } from './text-processor.js';
+import { saveCurrentProgress } from './progress.js';
+import { updateProgressUI } from './progress-ui.js';
+import { initTextViewer } from './text-viewer.js';
 import { resetRenderState } from './chat-renderer.js';
 
 // ============================================================
@@ -20,6 +27,9 @@ try {
 } catch (error) {
     console.error('Theme system failed to initialize:', error);
 }
+
+try { initTextViewer(); } catch (e) { console.error('Text viewer failed:', e); }
+updateProgressUI();
 
 // ============================================================
 // Wiring de eventos
@@ -45,6 +55,22 @@ dom.searchBar.addEventListener('keydown', (e) => {
     }
 });
 
+dom.pageInput.addEventListener('change', () => {
+    if (state.textLines.length === 0) return;
+    const totalPages = Math.max(1, Math.ceil(state.textLines.length / config.LINES_PER_PAGE));
+    let page = parseInt(dom.pageInput.value, 10);
+    if (!Number.isFinite(page)) page = 1;
+    page = Math.max(1, Math.min(totalPages, page));
+    dom.pageInput.value = String(page);
+    jumpToLine((page - 1) * config.LINES_PER_PAGE);
+});
+
+window.addEventListener('beforeunload', saveCurrentProgress);
+window.addEventListener('pagehide', saveCurrentProgress);
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') saveCurrentProgress();
+});
+
 // ============================================================
 // Fluxo de carregamento do EPUB
 // ============================================================
@@ -56,19 +82,24 @@ async function handleFileChange(event) {
         return;
     }
 
-    // Limpa qualquer reprodução em andamento do livro anterior.
+    // Salva o progresso do livro anterior antes de limpar o estado
+    saveCurrentProgress();
+
     resetState();
+    resetRenderState();
 
     dom.playPauseButton.disabled = true;
     dom.playPauseButton.textContent = 'Loading...';
     dom.chatArea.innerHTML = '<div style="color: gray;">Loading book, please wait...</div>';
     dom.searchBar.value = '';
     clearSearchResults();
+    updateProgressUI();
 
     try {
         const { book, text } = await loadEpubText(file);
         state.book = book;
-        state.rawText = text; // Salva o texto bruto
+        state.rawText = text;
+        state.bookId = getBookId(book, file);
 
         state.textLines = processTextIntoLines(
             state.rawText,
@@ -77,24 +108,52 @@ async function handleFileChange(event) {
         );
 
         dom.chatArea.innerHTML = '';
-        resetRenderState();
         state.currentIndex = 0;
 
         if (state.textLines.length === 0) {
             dom.chatArea.innerHTML = '<div style="color: red;">No text found in this EPUB.</div>';
             dom.playPauseButton.disabled = true;
             dom.playPauseButton.textContent = 'Play';
+            updateProgressUI();
             return;
+        }
+
+        // Restaura progresso salvo deste livro
+        const saved = getBookProgress(state.bookId);
+        if (saved) {
+            state.currentIndex = findLineIndexByOffset(state.textLines, saved.offset);
+            showResumeNotice(state.currentIndex);
         }
 
         dom.playPauseButton.disabled = false;
         dom.playPauseButton.textContent = 'Play';
+        updateProgressUI();
     } catch (error) {
         console.error(error);
         dom.chatArea.innerHTML = '<div style="color: red;">Error loading EPUB. Check console.</div>';
         dom.playPauseButton.textContent = 'Play';
+        updateProgressUI();
     }
-} // <-- FIM DA FUNÇÃO handleFileChange
+}
+
+function showResumeNotice(index) {
+    const line = state.textLines[index];
+    if (!line) return;
+    const preview = line.text.length > 100
+        ? line.text.substring(0, 100) + '...'
+        : line.text;
+    const total = state.textLines.length;
+    const totalPages = Math.max(1, Math.ceil(total / config.LINES_PER_PAGE));
+    const page = Math.min(totalPages, Math.floor(index / config.LINES_PER_PAGE) + 1);
+
+    const notice = document.createElement('div');
+    notice.className = 'jump-notice';
+    notice.innerHTML =
+        `Resumed at <strong>page ${page}</strong> (line <strong>${index}</strong>). ` +
+        `Press <strong>Play</strong> to continue.` +
+        `<em>Preview: ${escapeHtml(preview)}</em>`;
+    dom.chatArea.appendChild(notice);
+}
 
 
 // ============================================================
@@ -112,43 +171,41 @@ function handleSegmentationChange() {
  * evitar saltos confusos.
  */
 function reprocessText() {
-    // Se não houver livro carregado, não faz nada
     if (!state.rawText || state.textLines.length === 0) return;
 
     const maxChars = parseInt(dom.maxCharsPerLineInput.value) || config.DEFAULT_MAX_CHARS;
     const minChars = parseInt(dom.minCharsPerLineInput.value) || config.DEFAULT_MIN_CHARS;
 
-    // Salva a porcentagem de progresso atual
-    const progress = state.currentIndex / state.textLines.length;
+    // Captura o offset da linha atual ANTES de re-segmentar
+    const currentLine = state.textLines[Math.min(state.currentIndex, state.textLines.length - 1)];
+    const currentOffset = currentLine?.startOffset;
 
-    // Pausa a reprodução se estiver tocando
-    if (state.isPlaying) {
-        togglePlayPause();
-    }
+    if (state.isPlaying) togglePlayPause();
 
-    // Reprocessa o texto
     state.textLines = processTextIntoLines(state.rawText, maxChars, minChars);
 
     if (state.textLines.length === 0) {
         dom.chatArea.innerHTML = '<div style="color: red;">No text generated with current settings.</div>';
         dom.playPauseButton.disabled = true;
+        updateProgressUI();
         return;
     }
 
-    // Tenta restaurar a posição proporcional
-    state.currentIndex = Math.floor(progress * state.textLines.length);
-    if (state.currentIndex >= state.textLines.length) {
-        state.currentIndex = Math.max(0, state.textLines.length - 1);
+    if (typeof currentOffset === 'number') {
+        state.currentIndex = findLineIndexByOffset(state.textLines, currentOffset);
+    } else {
+        const progress = state.currentIndex / Math.max(1, state.textLines.length);
+        state.currentIndex = Math.floor(progress * state.textLines.length);
+        if (state.currentIndex >= state.textLines.length) {
+            state.currentIndex = Math.max(0, state.textLines.length - 1);
+        }
     }
 
-    // Limpa a tela e gera o aviso de preview
     dom.chatArea.innerHTML = '';
     resetRenderState();
 
-    const currentLine = state.textLines[state.currentIndex];
-    const preview = currentLine.text.length > 100
-        ? currentLine.text.substring(0, 100) + '...'
-        : currentLine.text;
+    const current = state.textLines[state.currentIndex];
+    const preview = current.text.length > 100 ? current.text.substring(0, 100) + '...' : current.text;
 
     const notice = document.createElement('div');
     notice.className = 'jump-notice';
@@ -160,7 +217,8 @@ function reprocessText() {
 
     dom.chatArea.appendChild(notice);
 
-    // Limpa os resultados da busca antigos, pois os índices mudaram completamente
+    updateProgressUI();
+    saveCurrentProgress();
     clearSearchResults();
     dom.searchBar.value = '';
 }

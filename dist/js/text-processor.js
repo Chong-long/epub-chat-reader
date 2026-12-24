@@ -11,24 +11,42 @@ export function processTextIntoLines(text, maxChars, minChars) {
 
     if (!normalized) return [];
 
-    const paragraphs = normalized.split('\n').filter(p => p.length > 0);
     const lines = [];
     const punctuationRegex = /[.,;:!?]/;
 
-    for (const paragraph of paragraphs) {
-        // Parágrafo curto → uma única mensagem, é uma fala completa.
-        if (paragraph.length <= maxChars) {
-            lines.push({ text: paragraph, isContinuation: false });
+    // Itera parágrafos mantendo o offset de cada um dentro de `normalized`.
+    let paragraphStart = 0;
+    const rawParagraphs = normalized.split('\n');
+
+    for (let p = 0; p < rawParagraphs.length; p++) {
+        const paragraph = rawParagraphs[p];
+        if (paragraph.length === 0) {
+            paragraphStart += 1; // o '\n' que separava
             continue;
         }
 
-        // Parágrafo longo → divide internamente.
+        if (paragraph.length <= maxChars) {
+            lines.push({
+                text: paragraph,
+                isContinuation: false,
+                startOffset: paragraphStart,
+            });
+            paragraphStart += paragraph.length + 1;
+            continue;
+        }
+
+        // Parágrafo longo: segmenta internamente.
         let remaining = paragraph;
+        let localCursor = 0;
         let isFirst = true;
 
         while (remaining.length > 0) {
             if (remaining.length <= maxChars) {
-                lines.push({ text: remaining, isContinuation: !isFirst });
+                lines.push({
+                    text: remaining,
+                    isContinuation: !isFirst,
+                    startOffset: paragraphStart + localCursor,
+                });
                 break;
             }
 
@@ -44,14 +62,44 @@ export function processTextIntoLines(text, maxChars, minChars) {
                 breakIndex = lastSpace > 0 ? lastSpace : maxChars;
             }
 
-            const line = remaining.substring(0, breakIndex).trim();
-            if (line.length > 0) {
-                lines.push({ text: line, isContinuation: !isFirst });
+            const rawLine = remaining.substring(0, breakIndex);
+            const trimmedLine = rawLine.trim();
+            if (trimmedLine.length > 0) {
+                lines.push({
+                    text: trimmedLine,
+                    isContinuation: !isFirst,
+                    startOffset: paragraphStart + localCursor,
+                });
             }
-            remaining = remaining.substring(breakIndex).trim();
+
+            const afterBreak = remaining.substring(breakIndex);
+            const leadingSpaces = afterBreak.length - afterBreak.trimStart().length;
+            localCursor += breakIndex + leadingSpaces;
+            remaining = afterBreak.trimStart();
             isFirst = false;
         }
+
+        paragraphStart += paragraph.length + 1;
     }
 
     return lines;
+}
+
+/**
+ * Acha o índice da linha cujo startOffset é o maior <= offset.
+ * Usado para restaurar progresso após re-segmentação.
+ */
+export function findLineIndexByOffset(lines, offset) {
+    if (!lines.length) return 0;
+    let lo = 0, hi = lines.length - 1, ans = 0;
+    while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        if (lines[mid].startOffset <= offset) {
+            ans = mid;
+            lo = mid + 1;
+        } else {
+            hi = mid - 1;
+        }
+    }
+    return ans;
 }

@@ -2,6 +2,8 @@ import { config } from './config.js';
 import { dom } from './dom.js';
 import { state } from './state.js';
 import { appendLineToChat } from './chat-renderer.js';
+import { saveCurrentProgress, scheduleSaveProgress } from './progress.js';
+import { updateProgressUI } from './progress-ui.js';
 
 /**
  * Calcula o tempo que a linha deve permanecer na tela.
@@ -63,6 +65,7 @@ export function togglePlayPause() {
     } else {
         clearTimeout(state.timeoutId);
         state.timeoutId = null;
+        saveCurrentProgress();
     }
 }
 
@@ -94,13 +97,17 @@ function startPlayback() {
     state.currentIndex++;
 
     appendLineToChat(line);
+    appendLineToChat(line);
+    updateProgressUI();
+    scheduleSaveProgress();
 
     if (state.currentIndex < state.textLines.length) {
         const delay = getLineDelayMs(line.text.length);
         state.timeoutId = setTimeout(startPlayback, delay);
     } else {
-        // Era a última linha — desliga o play.
         state.isPlaying = false;
         dom.playPauseButton.textContent = 'Play';
+        updateProgressUI();
+        saveCurrentProgress();
     }
 }

@@ -23,4 +23,11 @@ export const dom = {
     // Tema
     themeSelect: document.getElementById('themeSelect'),
     customizeThemeButton: document.getElementById('customizeThemeButton'),
+
+    // Progresso / paginação
+    pageInfo: document.getElementById('pageInfo'),
+    percentInfo: document.getElementById('percentInfo'),
+    pageInput: document.getElementById('pageInput'),
+    progressBar: document.getElementById('progressBar'),
+    viewTextButton: document.getElementById('viewTextButton'),
 };

@@ -10,6 +10,9 @@
  *   - Se algum dia migrar para algo maior (Redux-like), é fácil trocar.
  */
 export const state = {
+    /** Identificador estável do livro atual (para persistência) */
+    bookId: null,
+
     /** @type {string[]} linhas segmentadas do livro */
     textLines: [],
 
@@ -41,15 +44,13 @@ export const state = {
  * do livro anterior continuem disparando.
  */
 export function resetState() {
-    if (state.timeoutId) {
-        clearTimeout(state.timeoutId);
-    }
+    if (state.timeoutId) clearTimeout(state.timeoutId);
     state.textLines = [];
     state.currentIndex = 0;
     state.timeoutId = null;
     state.isPlaying = false;
     state.book = null;
     state.rawText = '';
-    // searchDebounceTimer é intencionalmente preservado — o debounce
-    // pertence ao campo de busca, não ao livro.
+    state.bookId = null;
+    // searchDebounceTimer preservado
 }

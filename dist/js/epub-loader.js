@@ -20,6 +20,19 @@ export async function loadEpubText(file) {
     return { book, text };
 }
 
+/**
+ * Identificador estável do livro, usado para persistir progresso.
+ * Preferência: identifier do EPUB → title+creator → nome+size do arquivo.
+ */
+export function getBookId(book, file) {
+    const meta = book?.packaging?.metadata || {};
+    if (meta.identifier) return `id:${meta.identifier}`;
+    const title = meta.title || '';
+    const creator = meta.creator || '';
+    if (title || creator) return `meta:${title}|${creator}`;
+    return `file:${file?.name || 'unknown'}:${file?.size || 0}`;
+}
+
 
 const BLOCK_TAGS = new Set([
     'P', 'DIV', 'LI', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
