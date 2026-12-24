@@ -21,7 +21,7 @@ https://github.com/user-attachments/assets/1a14724e-bc6b-4f74-87c0-462c75b466aa
 
 some prints:
 
-asdasd
+![theme muted](prints/themeParagraph.png)
 
 ![customize theme](prints/customize.png)
 
