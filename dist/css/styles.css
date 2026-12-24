@@ -443,3 +443,9 @@ input[type="color"]::-moz-color-swatch { border: none; border-radius: 2px; }
   font-size: 0.85em;
   font-weight: normal;
 }
+
+.chat-message--continuation {
+    border-bottom-color: transparent; /* ou uma cor mais fraca */
+    padding-left: 8px;
+    border-left: 2px solid var(--btn-bg);
+}

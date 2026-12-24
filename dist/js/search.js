@@ -3,6 +3,7 @@ import { dom } from './dom.js';
 import { state } from './state.js';
 import { escapeHtml, getSnippet } from './utils.js';
 import { togglePlayPause } from './playback.js';
+import { resetRenderState } from './chat-renderer.js';
 
 /**
  * Limpa visualmente a lista de resultados e a esconde.
@@ -39,7 +40,7 @@ export function performSearch() {
     const matches = [];
 
     for (let i = 0; i < state.textLines.length && matches.length < config.SEARCH_MAX_RESULTS; i++) {
-        if (state.textLines[i].toLowerCase().includes(lowerKeyword)) {
+        if (state.textLines[i].text.toLowerCase().includes(lowerKeyword)) {
             matches.push(i);
         }
     }
@@ -55,7 +56,7 @@ export function performSearch() {
         const resultDiv = document.createElement('div');
         resultDiv.className = 'search-result';
         resultDiv.innerHTML =
-        `<span class="search-line-num">L${index}</span> ${getSnippet(state.textLines[index], keyword)}`;
+        `<span class="search-line-num">L${index}</span> ${getSnippet(state.textLines[index].text, keyword)}`;
         resultDiv.addEventListener('click', () => jumpToLine(index));
         dom.searchResultsDiv.appendChild(resultDiv);
     });
@@ -93,10 +94,11 @@ export function jumpToLine(index) {
 
     state.currentIndex = index;
     dom.chatArea.innerHTML = '';
+    resetRenderState();
 
-    const preview = state.textLines[index].length > 100
-    ? state.textLines[index].substring(0, 100) + '...'
-    : state.textLines[index];
+    const preview = state.textLines[index].text.length > 100
+    ? state.textLines[index].text.substring(0, 100) + '...'
+    : state.textLines[index].text;
 
     const notice = document.createElement('div');
     notice.className = 'jump-notice';

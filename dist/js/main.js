@@ -10,6 +10,7 @@ import { performSearch, clearSearchResults } from './search.js';
 import { togglePlayPause } from './playback.js';
 import { initThemeControls } from './theme-editor.js';
 import { escapeHtml } from './utils.js';
+import { resetRenderState } from './chat-renderer.js';
 
 // ============================================================
 // Tema — aplicado antes de qualquer outra coisa
@@ -76,6 +77,7 @@ async function handleFileChange(event) {
         );
 
         dom.chatArea.innerHTML = '';
+        resetRenderState();
         state.currentIndex = 0;
 
         if (state.textLines.length === 0) {
@@ -141,9 +143,12 @@ function reprocessText() {
 
     // Limpa a tela e gera o aviso de preview
     dom.chatArea.innerHTML = '';
+    resetRenderState();
 
     const currentLine = state.textLines[state.currentIndex];
-    const preview = currentLine.length > 100 ? currentLine.substring(0, 100) + '...' : currentLine;
+    const preview = currentLine.text.length > 100
+        ? currentLine.text.substring(0, 100) + '...'
+        : currentLine.text;
 
     const notice = document.createElement('div');
     notice.className = 'jump-notice';

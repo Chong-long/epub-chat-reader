@@ -20,21 +20,55 @@ export async function loadEpubText(file) {
     return { book, text };
 }
 
+
+const BLOCK_TAGS = new Set([
+    'P', 'DIV', 'LI', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
+    'BLOCKQUOTE', 'TR', 'TD', 'TH', 'SECTION', 'ARTICLE',
+    'HEADER', 'FOOTER', 'FIGURE', 'FIGCAPTION', 'DT', 'DD',
+    'HR', 'TABLE', 'ASIDE', 'MAIN', 'NAV', 'UL', 'OL', 'DL',
+]);
+
 /**
- * Percorre o `spine` (a "espinha" do livro — capítulos em ordem de
- * leitura) e concatena o `textContent` de cada documento.
+ * Extrai texto preservando fronteiras de parágrafo.
  *
- * Detalhes importantes:
- *   - `item.load()` faz o epub.js parsear o XHTML do capítulo.
- *   - `item.unload()` libera a memória; sem isso, livros grandes
- *     acumulam documentos DOM não usados.
- *   - O "\n" no final de cada capítulo evita que a última frase de um
- *     capítulo se cole na primeira do próximo (importante porque
- *     depois normalizamos espaços em branco).
- *
- * @param {object} book - instância do epub.js
- * @returns {Promise<string>}
+ * textContent puro cola tudo ("<p>A</p><p>B</p>" → "AB").
+ * Aqui percorremos a árvore e inserimos "\n\n" em cada fronteira
+ * de bloco. Whitespace dentro de nós de texto é colapsado para
+ * espaço (formatação do HTML-fonte não é quebra semântica).
  */
+function extractTextWithParagraphs(root) {
+    let out = '';
+
+    function walk(node) {
+        if (node.nodeType === Node.TEXT_NODE) {
+            out += node.nodeValue.replace(/\s+/g, ' ');
+            return;
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE) return;
+
+        const tag = (node.localName || node.tagName || '').toUpperCase();
+        if (tag === 'SCRIPT' || tag === 'STYLE') return;
+
+        if (tag === 'BR') {
+            out += '\n\n';
+            return;
+        }
+
+        if (tag === 'PRE') {
+            out += '\n\n' + node.textContent + '\n\n';
+            return;
+        }
+
+        const isBlock = BLOCK_TAGS.has(tag);
+        if (isBlock) out += '\n\n';
+        for (const child of node.childNodes) walk(child);
+        if (isBlock) out += '\n\n';
+    }
+
+    walk(root);
+    return out;
+}
+
 async function extractTextFromBook(book) {
     let fullText = '';
     const spineItems = book.spine.spineItems;
@@ -43,7 +77,7 @@ async function extractTextFromBook(book) {
         const item = spineItems[i];
         await item.load(book.load.bind(book));
         if (item.document && item.document.body) {
-            fullText += item.document.body.textContent + '\n';
+            fullText += extractTextWithParagraphs(item.document.body) + '\n\n';
         }
         item.unload();
     }

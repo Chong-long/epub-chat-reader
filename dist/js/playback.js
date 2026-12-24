@@ -96,7 +96,7 @@ function startPlayback() {
     appendLineToChat(line);
 
     if (state.currentIndex < state.textLines.length) {
-        const delay = getLineDelayMs(line.length);
+        const delay = getLineDelayMs(line.text.length);
         state.timeoutId = setTimeout(startPlayback, delay);
     } else {
         // Era a última linha — desliga o play.
