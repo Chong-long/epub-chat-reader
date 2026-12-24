@@ -97,7 +97,6 @@ function startPlayback() {
     state.currentIndex++;
 
     appendLineToChat(line);
-    appendLineToChat(line);
     updateProgressUI();
     scheduleSaveProgress();
 

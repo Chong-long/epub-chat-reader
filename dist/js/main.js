@@ -17,7 +17,7 @@ import { findLineIndexByOffset } from './text-processor.js';
 import { saveCurrentProgress } from './progress.js';
 import { updateProgressUI } from './progress-ui.js';
 import { initTextViewer } from './text-viewer.js';
-import { resetRenderState } from './chat-renderer.js';
+import { saveBook, listBooks, renderHistory } from './library.js';
 
 // ============================================================
 // Tema — aplicado antes de qualquer outra coisa
@@ -75,12 +75,22 @@ document.addEventListener('visibilitychange', () => {
 // Fluxo de carregamento do EPUB
 // ============================================================
 
+const historyHost = document.getElementById('bookHistory');
+let isLoading = false;
+
 async function handleFileChange(event) {
     const file = event.target.files[0];
-    if (!file || !file.name.endsWith('.epub')) {
+    event.target.value = ''; // permite escolher o mesmo arquivo de novo
+    if (file) await openBook(file);
+}
+
+async function openBook(file) {
+    if (isLoading) return;
+    if (!file.name.toLowerCase().endsWith('.epub')) {
         alert('Please select a valid EPUB file.');
         return;
     }
+    isLoading = true;
 
     // Salva o progresso do livro anterior antes de limpar o estado
     saveCurrentProgress();
@@ -101,6 +111,10 @@ async function handleFileChange(event) {
         state.rawText = text;
         state.bookId = getBookId(book, file);
 
+        saveBook(state.bookId, file, book.packaging?.metadata?.title)
+            .then(() => renderHistory(historyHost, openBook))
+            .catch((e) => console.error('History failed:', e));
+
         state.textLines = processTextIntoLines(
             state.rawText,
             parseInt(dom.maxCharsPerLineInput.value) || config.DEFAULT_MAX_CHARS,
@@ -115,6 +129,7 @@ async function handleFileChange(event) {
             dom.playPauseButton.disabled = true;
             dom.playPauseButton.textContent = 'Play';
             updateProgressUI();
+            isLoading = false;
             return;
         }
 
@@ -133,6 +148,7 @@ async function handleFileChange(event) {
         dom.chatArea.innerHTML = '<div style="color: red;">Error loading EPUB. Check console.</div>';
         dom.playPauseButton.textContent = 'Play';
         updateProgressUI();
+        isLoading = false;
     }
 }
 
@@ -222,3 +238,9 @@ function reprocessText() {
     clearSearchResults();
     dom.searchBar.value = '';
 }
+
+
+renderHistory(historyHost, openBook)
+    .then(listBooks)
+    .then((books) => { if (books.length) openBook(books[0].file); })
+    .catch((e) => console.error('History failed:', e));
