@@ -10,13 +10,14 @@ https://github.com/user-attachments/assets/1a14724e-bc6b-4f74-87c0-462c75b466aa
 
 ## ✨ Features
 
-- 📚 **EPUB loading**: extracts the text from all chapters in reading order.
+- 📚 **EPUB loading**: extracts the text from all chapters in reading order, preserving paragraph boundaries.
 - 💬 **Chat-style display**: each line appears as a message, with the "first word" randomly colored (Twitch chat style).
 - 🎨 **Smart coloring**: if the first word is short (≤ 5 characters), the second is also colored; if the second is very short (≤ 2 characters), the third joins in. You can also disable word coloring.
-- ✂️ **Configurable segmentation**: you set the **maximum** and **minimum** characters per line, and the algorithm preferably breaks at punctuation — avoiding orphan lines like "1." or "Yes.".
+- 🧱 **Paragraph-aware segmentation**: each paragraph becomes its own message (or a sequence of messages if it exceeds the maximum). Long paragraphs break preferably at punctuation — avoiding orphan lines like "1." or "Yes." — while short paragraphs are never merged with the next one, so dialogue lines from different characters stay separate.
+- 🔗 **Continuation grouping**: when a long paragraph is split across multiple messages, the continuation lines reuse the first word's color from the paragraph start — visually marking them as the same speaker/turn, like consecutive messages from the same Twitch user.
 - ⏱️ **Adaptive timing**: the time each line stays on screen is proportional to its length. Full lines wait for the configured interval; short lines pass faster.
 - 🔍 **Search with jump**: search for a word and jump straight to the corresponding line.
-- 👁️‍🗨️ **Theme customization**: Choose from preset themes, or customize a theme according to your preferences.
+- 👁️‍🗨️ **Theme customization**: choose from preset themes, or customize a theme according to your preferences.
 
 some prints:
 
