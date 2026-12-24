@@ -23,7 +23,9 @@
 
             <div class="control-group">
                 <label>Select EPUB File:</label>
-                <input type="file" id="epubFileInput" accept=".epub">
+                <input type="file" id="epubFileInput" accept=".epub" hidden>
+                <button type="button" id="openBookButton" class="btn-secondary">Open EPUB…</button>
+                <div id="currentBook"></div>
             </div>
 
             <div class="control-group">

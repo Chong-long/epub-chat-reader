@@ -4,7 +4,6 @@ import { state } from './state.js';
 import { escapeHtml, getSnippet } from './utils.js';
 import { togglePlayPause } from './playback.js';
 import { resetRenderState } from './chat-renderer.js';
-import { resetRenderState } from './chat-renderer.js';
 import { updateProgressUI } from './progress-ui.js';
 import { saveCurrentProgress } from './progress.js';
 

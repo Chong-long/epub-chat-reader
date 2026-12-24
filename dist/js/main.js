@@ -76,7 +76,11 @@ document.addEventListener('visibilitychange', () => {
 // ============================================================
 
 const historyHost = document.getElementById('bookHistory');
+const currentBookLabel = document.getElementById('currentBook');
 let isLoading = false;
+
+document.getElementById('openBookButton')
+    .addEventListener('click', () => dom.epubFileInput.click());
 
 async function handleFileChange(event) {
     const file = event.target.files[0];
@@ -92,26 +96,30 @@ async function openBook(file) {
     }
     isLoading = true;
 
-    // Salva o progresso do livro anterior antes de limpar o estado
-    saveCurrentProgress();
-
-    resetState();
-    resetRenderState();
-
-    dom.playPauseButton.disabled = true;
-    dom.playPauseButton.textContent = 'Loading...';
-    dom.chatArea.innerHTML = '<div style="color: gray;">Loading book, please wait...</div>';
-    dom.searchBar.value = '';
-    clearSearchResults();
-    updateProgressUI();
-
     try {
-        const { book, text } = await loadEpubText(file);
+        // Salva o progresso do livro anterior antes de limpar o estado
+        saveCurrentProgress();
+        resetState();
+        resetRenderState();
+
+        dom.playPauseButton.disabled = true;
+        dom.playPauseButton.textContent = 'Loading...';
+        dom.chatArea.innerHTML = '<div style="color: gray;">Loading book, please wait...</div>';
+        currentBookLabel.textContent = '';
+        dom.searchBar.value = '';
+        clearSearchResults();
+        updateProgressUI();
+
+        const timeout = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('Timeout loading EPUB')), 60000));
+        const { book, text } = await Promise.race([loadEpubText(file), timeout]);
         state.book = book;
         state.rawText = text;
         state.bookId = getBookId(book, file);
 
-        saveBook(state.bookId, file, book.packaging?.metadata?.title)
+        const title = book.packaging?.metadata?.title || file.name;
+        currentBookLabel.textContent = title;
+        saveBook(state.bookId, file, title)
             .then(() => renderHistory(historyHost, openBook))
             .catch((e) => console.error('History failed:', e));
 
@@ -122,14 +130,9 @@ async function openBook(file) {
         );
 
         dom.chatArea.innerHTML = '';
-        state.currentIndex = 0;
 
         if (state.textLines.length === 0) {
             dom.chatArea.innerHTML = '<div style="color: red;">No text found in this EPUB.</div>';
-            dom.playPauseButton.disabled = true;
-            dom.playPauseButton.textContent = 'Play';
-            updateProgressUI();
-            isLoading = false;
             return;
         }
 
@@ -141,11 +144,10 @@ async function openBook(file) {
         }
 
         dom.playPauseButton.disabled = false;
-        dom.playPauseButton.textContent = 'Play';
-        updateProgressUI();
     } catch (error) {
         console.error(error);
         dom.chatArea.innerHTML = '<div style="color: red;">Error loading EPUB. Check console.</div>';
+    } finally {
         dom.playPauseButton.textContent = 'Play';
         updateProgressUI();
         isLoading = false;

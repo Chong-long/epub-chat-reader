@@ -27,15 +27,23 @@ async function run(mode, action) {
     });
 }
 
-export function saveBook(id, file, title) {
+/**
+ * Guarda os BYTES do livro, e não o objeto File: no WebKitGTK (Tauri no
+ * Linux), um File lido do IndexedDB e regravado pode ficar ilegível.
+ */
+export async function saveBook(id, file, title) {
+    const data = await file.arrayBuffer();
     return run('readwrite', (s) =>
-        s.put({ id, file, title: title || file.name, lastOpened: Date.now() }));
+        s.put({ id, data, name: file.name, title: title || file.name, lastOpened: Date.now() }));
 }
 
-/** Mais recente primeiro. */
+/** Mais recente primeiro. Registros do formato antigo (sem bytes) são ignorados. */
 export async function listBooks() {
     const books = await run('readonly', (s) => s.getAll());
-    return books.sort((a, b) => b.lastOpened - a.lastOpened);
+    return books
+        .filter((b) => b.data)
+        .sort((a, b) => b.lastOpened - a.lastOpened)
+        .map((b) => ({ ...b, file: new File([b.data], b.name) }));
 }
 
 export function removeBook(id) {
